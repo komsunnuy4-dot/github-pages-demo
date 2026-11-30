@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self' https://cdn.jsdelivr.net; connect-src https://asnknmopvhricsmzkrjk.supabase.co; form-action 'none'; base-uri 'none'">
+  <title>จัดการชั้นหนังสือ | บ้านวันว่าง</title>
+  <link rel="stylesheet" href="../admin.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
+  <script defer src="../admin.js"></script>
+</head>
+<body>
+  <header>
+    <a href="../#books">กลับไปที่ชั้นหนังสือ</a>
+    <button type="button" id="sign-out" hidden>ออกจากระบบ</button>
+  </header>
+  <main>
+    <h1 id="page-heading" tabindex="-1">จัดการชั้นหนังสือ</h1>
+    <p id="notice" role="status" aria-live="polite"></p>
+
+    <form id="sign-in-form" method="post">
+      <fieldset id="sign-in-fields" disabled>
+        <legend>เข้าสู่ระบบแอดมิน</legend>
+        <label>อีเมล <input name="email" type="email" autocomplete="username" required></label>
+        <label>รหัสผ่าน <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">เข้าสู่ระบบ</button>
+      </fieldset>
+    </form>
+
+    <form id="book-form" method="post" hidden>
+      <label>เลือกหนังสือ <select id="book-picker" name="book" required></select></label>
+      <fieldset id="book-fields">
+        <legend>ข้อมูลหนังสือ</legend>
+        <label>ชื่อหนังสือ <input name="title" required></label>
+        <label>หมวดหมู่ <input name="category" required></label>
+        <div class="book-fields">
+          <label>จำนวนหน้า <input name="pages" type="number" inputmode="numeric" min="1" max="2147483647" required></label>
+          <label>สถานะ <select name="is_reading"><option value="false">พร้อมอ่าน</option><option value="true">กำลังอ่าน</option></select></label>
+        </div>
+        <button type="submit">บันทึก</button>
+      </fieldset>
+    </form>
+    <noscript><p>เปิด JavaScript เพื่อเข้าสู่ระบบแอดมิน</p></noscript>
+  </main>
+</body>
+</html>
