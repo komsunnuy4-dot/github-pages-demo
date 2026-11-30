@@ -97,8 +97,33 @@
     .ideas article:nth-child(3) { border-color: #839a77; }
     .ideas h3 { font-size: 1.15rem; margin-bottom: .2rem; }
     .ideas p, .about p { color: var(--muted); }
-    .ideas-status { color: var(--muted); margin-top: .8rem; }
-    .ideas-status:empty { margin-top: 0; }
+    .load-status { color: var(--muted); margin-top: .8rem; }
+    .load-status:empty { margin-top: 0; }
+
+    #books { padding-block: 1.55rem 2rem; border-top: 1px solid var(--rule); }
+    .books { list-style: none; padding: 0; margin: 1.15rem 0 0; border-top: 1px solid var(--rule); }
+    .books:empty { margin: 0; border: 0; }
+    .book {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(10rem, .65fr) auto;
+      align-items: center;
+      gap: .35rem 1rem;
+      padding-block: .85rem;
+      border-bottom: 1px solid var(--rule);
+    }
+    .book h3 { font-size: 1.1rem; }
+    .book-meta { font-size: .9rem; color: var(--muted); }
+    .book-state {
+      justify-self: end;
+      padding: .18rem .6rem;
+      border-radius: 1rem;
+      background: var(--mint);
+      color: var(--ink);
+      font-size: .8rem;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .book-state.is-reading { background: #efdacf; color: var(--rust); }
 
     .about { padding: clamp(1.15rem, 4vw, 2.5rem); background: var(--mint); border-radius: .75rem; }
     .about p { margin-top: .4rem; }
@@ -108,6 +133,9 @@
     @media (max-width: 42rem) {
       .hero, .ideas { grid-template-columns: 1fr; }
       .hero-art { min-height: 13.5rem; }
+      .book { grid-template-columns: minmax(0, 1fr) auto; }
+      .book-meta { grid-column: 1; }
+      .book-state { grid-column: 2; grid-row: 1 / span 2; }
     }
   </style>
 </head>
@@ -116,6 +144,7 @@
     <a class="wordmark" href="#top">บ้านวันว่าง</a>
     <nav aria-label="เมนูหลัก">
       <a href="#ideas">ไอเดียวันว่าง</a>
+      <a href="#books">ชั้นหนังสือ</a>
       <a href="#about">เกี่ยวกับเว็บ</a>
     </nav>
   </header>
@@ -133,9 +162,17 @@
 
     <section id="ideas" aria-labelledby="ideas-title">
       <h2 id="ideas-title">ไอเดียที่เริ่มได้เลย</h2>
-      <p id="ideas-status" class="ideas-status" role="status"></p>
-      <noscript><p class="ideas-status">เปิด JavaScript เพื่อโหลดไอเดียวันว่าง</p></noscript>
+      <p id="ideas-status" class="load-status" role="status"></p>
+      <noscript><p class="load-status">เปิด JavaScript เพื่อโหลดไอเดียวันว่าง</p></noscript>
       <div class="ideas" id="ideas-list"></div>
+    </section>
+
+    <section id="books" aria-labelledby="books-title">
+      <h2 id="books-title">ชั้นหนังสือวันว่าง</h2>
+      <p class="book-meta">รายการหนังสือตัวอย่างจากฐานข้อมูล Supabase</p>
+      <p id="books-status" class="load-status" role="status"></p>
+      <noscript><p class="load-status">เปิด JavaScript เพื่อโหลดรายการหนังสือ</p></noscript>
+      <ul class="books" id="books-list" role="list"></ul>
     </section>
 
     <section class="about" id="about" aria-labelledby="about-title">
@@ -152,46 +189,73 @@
   <script type="module">
     const projectUrl = 'https://asnknmopvhricsmzkrjk.supabase.co';
     const publishableKey = 'sb_publishable_o17bRN6CnseMIM68cSCQ9g_j-Fvmu7r';
-    const list = document.querySelector('#ideas-list');
-    const status = document.querySelector('#ideas-status');
+    function createIdeaCard(idea) {
+      const card = document.createElement('article');
+      const title = document.createElement('h3');
+      const description = document.createElement('p');
+      title.textContent = idea.title;
+      description.textContent = idea.description;
+      card.append(title, description);
+      return card;
+    }
 
-    async function loadIdeas() {
+    function createBookRow(book) {
+      const row = document.createElement('li');
+      row.className = 'book';
+      const title = document.createElement('h3');
+      title.textContent = book.title;
+      const metadata = document.createElement('p');
+      metadata.className = 'book-meta';
+      metadata.textContent = `${book.category} · ${book.pages} หน้า`;
+      const state = document.createElement('p');
+      state.className = 'book-state';
+      state.classList.toggle('is-reading', book.is_reading);
+      state.textContent = book.is_reading ? 'กำลังอ่าน' : 'พร้อมอ่าน';
+      row.append(title, metadata, state);
+      return row;
+    }
+
+    async function loadRows({ table, fields, list, status, itemName, render }) {
       list.setAttribute('aria-busy', 'true');
-      status.textContent = 'กำลังโหลดไอเดีย…';
+      status.textContent = `กำลังโหลด${itemName}…`;
 
       try {
-        const url = new URL('/rest/v1/ideas', projectUrl);
-        url.search = new URLSearchParams({ select: 'title,description', order: 'id.asc' });
+        const url = new URL(`/rest/v1/${table}`, projectUrl);
+        url.search = new URLSearchParams({ select: fields, order: 'id.asc' });
         const response = await fetch(url, {
           headers: { apikey: publishableKey },
           signal: AbortSignal.timeout(10000),
         });
         if (!response.ok) throw new Error(`Data API returned ${response.status}`);
 
-        const ideas = await response.json();
-        const cards = document.createDocumentFragment();
-
-        for (const idea of ideas) {
-          const card = document.createElement('article');
-          const title = document.createElement('h3');
-          const description = document.createElement('p');
-          title.textContent = idea.title;
-          description.textContent = idea.description;
-          card.append(title, description);
-          cards.append(card);
-        }
-
-        list.replaceChildren(cards);
-        status.textContent = ideas.length ? '' : 'ยังไม่มีไอเดียวันว่าง';
+        const rows = await response.json();
+        list.replaceChildren(...rows.map(render));
+        status.textContent = rows.length ? '' : `ยังไม่มี${itemName}`;
       } catch (error) {
-        console.error('Unable to load ideas', error);
-        status.textContent = 'โหลดไอเดียไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง';
+        console.error(`Unable to load ${table}`, error);
+        status.textContent = `โหลด${itemName}ไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง`;
       } finally {
         list.removeAttribute('aria-busy');
       }
     }
 
-    loadIdeas();
+    loadRows({
+      table: 'ideas',
+      fields: 'title,description',
+      list: document.querySelector('#ideas-list'),
+      status: document.querySelector('#ideas-status'),
+      itemName: 'ไอเดียวันว่าง',
+      render: createIdeaCard,
+    });
+
+    loadRows({
+      table: 'books',
+      fields: 'title,category,pages,is_reading',
+      list: document.querySelector('#books-list'),
+      status: document.querySelector('#books-status'),
+      itemName: 'รายการหนังสือ',
+      render: createBookRow,
+    });
   </script>
 </body>
 </html>
