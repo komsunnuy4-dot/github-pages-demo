@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="สามไอเดียสำหรับใช้วันว่างแบบสบาย ๆ ที่บ้าน">
+  <meta name="theme-color" content="#f7f3e8">
+  <title>บ้านวันว่าง</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f3e8;
+      --ink: #1c352b;
+      --muted: #4e6052;
+      --rule: #c8ccbb;
+      --rust: #843c2b;
+      --mint: #dce6d5;
+      font-family: system-ui, "Leelawadee UI", Tahoma, sans-serif;
+      line-height: 1.75;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    h1, h2, h3, p { margin: 0; }
+    a { color: inherit; text-underline-offset: .3em; }
+    a:focus-visible { outline: 3px solid var(--rust); outline-offset: 5px; }
+    .frame { width: min(100% - 2.5rem, 68rem); margin-inline: auto; }
+
+    .masthead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .75rem 1.5rem;
+      flex-wrap: wrap;
+      padding-block: 1.1rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .wordmark { font-size: 1.05rem; font-weight: 800; text-decoration: none; }
+    .masthead nav { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; }
+    .masthead nav a, footer a { font-size: .9rem; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      align-items: stretch;
+      gap: clamp(1.5rem, 5vw, 4.5rem);
+      padding-block: clamp(2rem, 6vw, 5rem);
+    }
+
+    .hero-copy { align-self: center; padding-block: .75rem; }
+    .section-label { font-size: .8rem; font-weight: 750; color: var(--rust); }
+    h1 { font-size: clamp(2.8rem, 6.7vw, 5.5rem); line-height: 1.14; margin-block: .5rem 1.15rem; }
+    .hero-copy p:not(.section-label) { max-width: 30ch; color: var(--muted); font-size: 1.05rem; }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: .75rem;
+      margin-top: 1.6rem;
+      padding: .55rem 1rem;
+      border-radius: 2rem;
+      background: var(--ink);
+      color: var(--paper);
+      text-decoration: none;
+      font-weight: 650;
+    }
+    .cta:hover { background: #355744; }
+
+    .hero-art {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 19rem;
+      border-radius: 48% 48% .9rem .9rem / 64% 64% .9rem .9rem;
+      background:
+        radial-gradient(circle at 64% 29%, #f2cf85 0 9%, transparent 9.3%),
+        radial-gradient(ellipse at 15% 118%, #42654d 0 57%, transparent 57.3%),
+        radial-gradient(ellipse at 85% 112%, #7d9874 0 53%, transparent 53.3%),
+        linear-gradient(160deg, #e8eddd, #b6cab0);
+    }
+    .hero-art::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .23;
+      background: repeating-linear-gradient(142deg, transparent 0 5px, #fff5 5px 6px);
+    }
+
+    #ideas { padding-block: 1.55rem 2rem; border-top: 1px solid var(--rule); }
+    h2 { font-size: clamp(1.6rem, 3.6vw, 2.45rem); line-height: 1.4; }
+    .ideas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; margin-top: 1.25rem; }
+    .ideas article { border-top: 3px solid var(--rule); padding-top: .85rem; }
+    .ideas article:nth-child(2) { border-color: #c3947c; }
+    .ideas article:nth-child(3) { border-color: #839a77; }
+    .ideas h3 { font-size: 1.15rem; margin-bottom: .2rem; }
+    .ideas p, .about p { color: var(--muted); }
+
+    .about { padding: clamp(1.15rem, 4vw, 2.5rem); background: var(--mint); border-radius: .75rem; }
+    .about p { margin-top: .4rem; }
+    footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; padding-block: 1.35rem; color: var(--muted); }
+    footer p { font-size: .9rem; }
+
+    @media (max-width: 42rem) {
+      .hero, .ideas { grid-template-columns: 1fr; }
+      .hero-art { min-height: 13.5rem; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="masthead frame">
+    <a class="wordmark" href="#top">บ้านวันว่าง</a>
+    <nav aria-label="เมนูหลัก">
+      <a href="#ideas">ไอเดียวันว่าง</a>
+      <a href="#about">เกี่ยวกับเว็บ</a>
+    </nav>
+  </header>
+
+  <main class="frame">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="section-label">วันหยุดที่บ้าน</p>
+        <h1 id="hero-title">วันนี้ค่อย ๆ<br>ใช้เวลาก็ได้</h1>
+        <p>ชงอะไรอุ่น ๆ เปิดหน้าต่าง แล้วหาเรื่องเล็ก ๆ ทำให้วันหยุดเป็นของเรา</p>
+        <a class="cta" href="#ideas">ดูไอเดียวันว่าง <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true"></div>
+    </section>
+
+    <section id="ideas" aria-labelledby="ideas-title">
+      <h2 id="ideas-title">สามอย่างที่เริ่มได้เลย</h2>
+      <div class="ideas">
+        <article>
+          <h3>ชงเครื่องดื่มแก้วโปรด</h3>
+          <p>เลือกแก้วที่ชอบ แล้วนั่งจิบใกล้หน้าต่างสักพัก</p>
+        </article>
+        <article>
+          <h3>อ่านหนังสือสักสิบหน้า</h3>
+          <p>หยิบเล่มที่อ่านค้างไว้ แล้วกลับไปต่อจากหน้าที่พับไว้</p>
+        </article>
+        <article>
+          <h3>จัดมุมเล็ก ๆ ในบ้าน</h3>
+          <p>ลองย้ายกระถางต้นไม้ หรือเก็บโต๊ะให้มีที่ว่างสำหรับวางแก้ว</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+      <h2 id="about-title">เกี่ยวกับเว็บ</h2>
+      <p>บ้านวันว่างเป็นเว็บไซต์ตัวอย่างภาษาไทยสำหรับทดสอบการเผยแพร่ผ่าน GitHub Pages</p>
+    </section>
+  </main>
+
+  <footer class="frame">
+    <p>บ้านวันว่าง</p>
+    <a href="#top">กลับด้านบน ↑</a>
+  </footer>
+</body>
+</html>
