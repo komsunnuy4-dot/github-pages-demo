@@ -97,6 +97,8 @@
     .ideas article:nth-child(3) { border-color: #839a77; }
     .ideas h3 { font-size: 1.15rem; margin-bottom: .2rem; }
     .ideas p, .about p { color: var(--muted); }
+    .ideas-status { color: var(--muted); margin-top: .8rem; }
+    .ideas-status:empty { margin-top: 0; }
 
     .about { padding: clamp(1.15rem, 4vw, 2.5rem); background: var(--mint); border-radius: .75rem; }
     .about p { margin-top: .4rem; }
@@ -130,21 +132,10 @@
     </section>
 
     <section id="ideas" aria-labelledby="ideas-title">
-      <h2 id="ideas-title">สามอย่างที่เริ่มได้เลย</h2>
-      <div class="ideas">
-        <article>
-          <h3>ชงเครื่องดื่มแก้วโปรด</h3>
-          <p>เลือกแก้วที่ชอบ แล้วนั่งจิบใกล้หน้าต่างสักพัก</p>
-        </article>
-        <article>
-          <h3>อ่านหนังสือสักสิบหน้า</h3>
-          <p>หยิบเล่มที่อ่านค้างไว้ แล้วกลับไปต่อจากหน้าที่พับไว้</p>
-        </article>
-        <article>
-          <h3>จัดมุมเล็ก ๆ ในบ้าน</h3>
-          <p>ลองย้ายกระถางต้นไม้ หรือเก็บโต๊ะให้มีที่ว่างสำหรับวางแก้ว</p>
-        </article>
-      </div>
+      <h2 id="ideas-title">ไอเดียที่เริ่มได้เลย</h2>
+      <p id="ideas-status" class="ideas-status" role="status"></p>
+      <noscript><p class="ideas-status">เปิด JavaScript เพื่อโหลดไอเดียวันว่าง</p></noscript>
+      <div class="ideas" id="ideas-list"></div>
     </section>
 
     <section class="about" id="about" aria-labelledby="about-title">
@@ -157,5 +148,50 @@
     <p>บ้านวันว่าง</p>
     <a href="#top">กลับด้านบน ↑</a>
   </footer>
+
+  <script type="module">
+    const projectUrl = 'https://asnknmopvhricsmzkrjk.supabase.co';
+    const publishableKey = 'sb_publishable_o17bRN6CnseMIM68cSCQ9g_j-Fvmu7r';
+    const list = document.querySelector('#ideas-list');
+    const status = document.querySelector('#ideas-status');
+
+    async function loadIdeas() {
+      list.setAttribute('aria-busy', 'true');
+      status.textContent = 'กำลังโหลดไอเดีย…';
+
+      try {
+        const url = new URL('/rest/v1/ideas', projectUrl);
+        url.search = new URLSearchParams({ select: 'title,description', order: 'id.asc' });
+        const response = await fetch(url, {
+          headers: { apikey: publishableKey },
+          signal: AbortSignal.timeout(10000),
+        });
+        if (!response.ok) throw new Error(`Data API returned ${response.status}`);
+
+        const ideas = await response.json();
+        const cards = document.createDocumentFragment();
+
+        for (const idea of ideas) {
+          const card = document.createElement('article');
+          const title = document.createElement('h3');
+          const description = document.createElement('p');
+          title.textContent = idea.title;
+          description.textContent = idea.description;
+          card.append(title, description);
+          cards.append(card);
+        }
+
+        list.replaceChildren(cards);
+        status.textContent = ideas.length ? '' : 'ยังไม่มีไอเดียวันว่าง';
+      } catch (error) {
+        console.error('Unable to load ideas', error);
+        status.textContent = 'โหลดไอเดียไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง';
+      } finally {
+        list.removeAttribute('aria-busy');
+      }
+    }
+
+    loadIdeas();
+  </script>
 </body>
 </html>
